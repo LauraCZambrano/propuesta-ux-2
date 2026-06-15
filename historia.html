@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tu historia — TarimaH</title>
+  <link rel="icon" href="./assets/favicon.ico">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body class="has-shell" data-shell data-active="historias">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <div class="shell-main">
+    <main class="page" id="contenido">
+      <div class="kit-head">
+        <a class="back" href="historias.html"><span data-icon="arrow-left" data-icon-size="16"></span> Volver a mis historias</a>
+        <h1 id="story-title">Tu historia</h1>
+        <div class="kit-meta">
+          <span class="status status--lista" id="story-status">Lista para revisar</span>
+          <span class="muted" style="font-size:14px">Creada con Tari · hoy</span>
+        </div>
+      </div>
+
+      <div class="kit-banner" id="new-banner" hidden>
+        <span style="font-size:30px" aria-hidden="true">🎉</span>
+        <div class="kb-body">
+          <h2>¡Tu historia está lista!</h2>
+          <p>Revisa cada parte abajo. Cuando te guste, publícala en todas partes con un botón.</p>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:24px">
+        <button class="btn btn-primary btn-lg" type="button" data-open-modal="modal-publish"><span data-icon="globe" data-icon-size="18"></span> Publicar en todas partes</button>
+        <button class="btn btn-outline" type="button" id="regen"><span data-icon="refresh" data-icon-size="17"></span> Pídeme cambios</button>
+      </div>
+
+      <!-- Tu columna -->
+      <section class="kit-card">
+        <div class="kc-head">
+          <span class="kc-icon" data-icon="file-text"></span>
+          <div><div class="kc-title">Tu columna</div><div class="kc-sub" id="word-count">~640 palabras · tu estilo de siempre</div></div>
+          <div class="kc-actions"><button class="btn btn-soft btn-sm" type="button" id="edit-btn"><span data-icon="pencil" data-icon-size="15"></span> Editar</button></div>
+        </div>
+        <div class="article" id="article-view"></div>
+        <div id="article-edit" hidden>
+          <label class="sr-only" for="article-ta">Texto de tu columna</label>
+          <textarea id="article-ta"></textarea>
+          <div class="row mt-3">
+            <button class="btn btn-primary btn-sm" type="button" id="save-btn"><span data-icon="check" data-icon-size="15"></span> Guardar</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="cancel-btn">Cancelar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tu podcast -->
+      <section class="kit-card">
+        <div class="kc-head">
+          <span class="kc-icon kc-icon--green" data-icon="mic"></span>
+          <div><div class="kc-title">Tu podcast</div><div class="kc-sub">Narrado con tu voz · 6:32 min</div></div>
+          <div class="kc-actions"><button class="btn btn-ghost btn-sm" type="button" onclick="TARIMAH.toast('Audio descargado', 'tu-podcast.mp3 (simulado)', 'success')"><span data-icon="download" data-icon-size="15"></span></button></div>
+        </div>
+        <div class="player">
+          <button class="play-btn" type="button" id="play-btn" aria-label="Reproducir podcast"><span data-icon="play" data-icon-size="22"></span></button>
+          <div class="player-body">
+            <div class="wave" id="wave" aria-hidden="true"></div>
+            <div class="player-time"><span id="time-now">0:00</span><span>6:32</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tus imágenes -->
+      <section class="kit-card">
+        <div class="kc-head">
+          <span class="kc-icon" data-icon="image"></span>
+          <div><div class="kc-title">Tus imágenes</div><div class="kc-sub">3 visuales con tus colores</div></div>
+        </div>
+        <div class="gallery">
+          <div class="g-item"><svg viewBox="0 0 400 300" role="img" aria-label="Imagen 1"><rect width="400" height="300" fill="#faf8f3"/><rect x="60" y="60" width="40" height="180" fill="#2a2a28"/><rect x="120" y="100" width="40" height="140" fill="#0056d3"/><rect x="180" y="80" width="40" height="160" fill="#2a2a28"/><rect x="240" y="130" width="40" height="110" fill="#c1db83"/><rect x="300" y="90" width="40" height="150" fill="#d82d05"/><circle cx="330" cy="60" r="22" fill="#0056d3"/></svg></div>
+          <div class="g-item"><svg viewBox="0 0 400 300" role="img" aria-label="Imagen 2"><rect width="400" height="300" fill="#2a2a28"/><line x1="200" y1="50" x2="200" y2="220" stroke="#faf8f3" stroke-width="8"/><line x1="100" y1="90" x2="300" y2="90" stroke="#faf8f3" stroke-width="8"/><circle cx="100" cy="150" r="38" fill="#0056d3"/><circle cx="300" cy="170" r="38" fill="#d82d05"/><rect x="140" y="220" width="120" height="16" fill="#c1db83"/></svg></div>
+          <div class="g-item"><svg viewBox="0 0 400 300" role="img" aria-label="Imagen 3"><rect width="400" height="300" fill="#faf8f3"/><rect x="60" y="70" width="120" height="160" fill="#fff" stroke="#2a2a28" stroke-width="3"/><line x1="78" y1="100" x2="162" y2="100" stroke="#2a2a28" stroke-width="6"/><line x1="78" y1="125" x2="162" y2="125" stroke="#b1ada3" stroke-width="4"/><circle cx="290" cy="150" r="48" fill="none" stroke="#0056d3" stroke-width="8"/><line x1="256" y1="184" x2="324" y2="116" stroke="#0056d3" stroke-width="8"/></svg></div>
+        </div>
+      </section>
+
+      <!-- Tu video -->
+      <section class="kit-card">
+        <div class="kc-head">
+          <span class="kc-icon kc-icon--coral" data-icon="video"></span>
+          <div><div class="kc-title">Tu video</div><div class="kc-sub">Reel vertical · 0:24 · con subtítulos</div></div>
+          <div class="kc-actions"><button class="btn btn-ghost btn-sm" type="button" onclick="TARIMAH.toast('Video descargado', 'tu-reel.mp4 (simulado)', 'success')"><span data-icon="download" data-icon-size="15"></span></button></div>
+        </div>
+        <div class="video-frame">
+          <svg viewBox="0 0 220 391" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><rect width="220" height="391" fill="#2a2a28"/><rect x="24" y="56" width="172" height="10" fill="#faf8f3"/><rect x="24" y="80" width="120" height="10" fill="#8a867e"/><rect x="36" y="140" width="148" height="116" rx="8" fill="#0056d3"/><rect x="24" y="306" width="172" height="8" fill="#c1db83"/><rect x="24" y="326" width="110" height="8" fill="#8a867e"/></svg>
+          <button class="video-overlay" type="button" onclick="TARIMAH.toast('Reproducción simulada', 'En la app real aquí corre tu reel.')" aria-label="Reproducir video"><span class="vo-btn"><span data-icon="play" data-icon-size="24"></span></span></button>
+        </div>
+      </section>
+
+      <!-- Para Instagram -->
+      <section class="kit-card">
+        <div class="kc-head">
+          <span class="kc-icon kc-icon--coral" data-icon="instagram"></span>
+          <div><div class="kc-title">Para Instagram</div><div class="kc-sub">Carrusel de 5 láminas + texto</div></div>
+        </div>
+        <div class="row" style="align-items:flex-start;gap:28px">
+          <div class="phone" aria-label="Vista previa de Instagram">
+            <div class="ig-head"><span class="avatar" id="ig-avatar">P</span> <span id="ig-handle">parteaguas.mx</span></div>
+            <svg viewBox="0 0 214 214" aria-hidden="true" style="display:block;width:100%"><rect width="214" height="214" fill="#faf8f3"/><rect x="22" y="36" width="170" height="20" fill="#2a2a28"/><rect x="22" y="64" width="130" height="20" fill="#2a2a28"/><rect x="22" y="110" width="92" height="10" fill="#d82d05"/><rect x="22" y="160" width="56" height="34" rx="4" fill="#0056d3"/><text x="31" y="183" font-family="Arial" font-size="13" fill="#fff">1/5</text></svg>
+            <div class="ig-foot">Desliza para entender por qué esto te toca de cerca 🧵</div>
+          </div>
+          <div style="flex:1;min-width:220px">
+            <p class="muted" style="font-size:15px">Cuando publiques, el carrusel sale directo a tu cuenta conectada. También puedes bajar las láminas.</p>
+            <div class="row mt-4">
+              <button class="btn btn-primary btn-sm" type="button" id="ig-publish"><span class="spinner"></span><span class="btn-label"><span data-icon="instagram" data-icon-size="15"></span> Publicar en Instagram</span></button>
+              <button class="btn btn-ghost btn-sm" type="button" onclick="TARIMAH.toast('Láminas descargadas', '5 imágenes PNG (simulado)', 'success')"><span data-icon="download" data-icon-size="15"></span> Bajar láminas</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal publicar -->
+  <div class="modal-backdrop" id="modal-publish" role="dialog" aria-modal="true" aria-labelledby="pub-title">
+    <div class="modal">
+      <div class="modal-emoji" aria-hidden="true">🌎</div>
+      <h2 id="pub-title">¿Publicamos tu historia?</h2>
+      <p>Sale a tu web y, de un jalón, a Instagram y a tu newsletter. Puedes despublicarla cuando quieras.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close-modal>Todavía no</button>
+        <button class="btn btn-primary" type="button" id="confirm-publish" data-autofocus>¡Sí, publicar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal éxito -->
+  <div class="modal-backdrop" id="modal-success" role="dialog" aria-modal="true" aria-labelledby="ok-title">
+    <div class="modal">
+      <div class="modal-emoji" aria-hidden="true">🎉</div>
+      <h2 id="ok-title">¡Publicada!</h2>
+      <p>Ya está en tu web y en camino a Instagram y tu newsletter. Bien hecho.</p>
+      <div class="modal-actions">
+        <a class="btn btn-ghost" href="historias.html">Ver mis historias</a>
+        <a class="btn btn-primary" href="inicio.html" data-autofocus>Escribir otra ✨</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/mock-data.js"></script>
+  <script src="./assets/app.js"></script>
+  <script>
+    (function () {
+      const T = TARIMAH;
+      const params = new URLSearchParams(location.search);
+      const slug = params.get('slug');
+      const story = (window.MOCK.stories || []).find(s => s.slug === slug);
+      const titleParam = params.get('title');
+
+      const title = titleParam ? decodeURIComponent(titleParam) : (story ? story.title : 'Tu historia');
+      document.getElementById('story-title').textContent = title;
+      document.title = title + ' — TarimaH';
+
+      // Estado en lenguaje humano
+      const st = document.getElementById('story-status');
+      if (story && story.state === 'publicada') { st.className = 'status status--publicada'; st.textContent = 'Publicada'; }
+      else if (story && story.state === 'borrador') { st.className = 'status status--borrador'; st.textContent = 'En borrador'; }
+
+      if (params.get('new')) {
+        document.getElementById('new-banner').hidden = false;
+        setTimeout(() => T.toast('Bienvenida a tu nueva historia', 'Cada parte ya está lista para revisar.', 'success'), 400);
+      }
+
+      // Identidad en la vista previa de Instagram
+      const user = T.currentUser();
+      const show = T.store.get('show', user.show || 'parteaguas');
+
+      // Artículo + edición inline
+      const view = document.getElementById('article-view');
+      view.innerHTML = MOCK.article.paragraphs.map(p => '<p>' + p + '</p>').join('');
+      const editWrap = document.getElementById('article-edit'), ta = document.getElementById('article-ta');
+      document.getElementById('edit-btn').addEventListener('click', function () {
+        ta.value = MOCK.article.paragraphs.join('\n\n');
+        view.hidden = true; editWrap.hidden = false; this.hidden = true; ta.focus();
+      });
+      document.getElementById('cancel-btn').addEventListener('click', function () {
+        view.hidden = false; editWrap.hidden = true; document.getElementById('edit-btn').hidden = false;
+      });
+      document.getElementById('save-btn').addEventListener('click', function () {
+        const parts = ta.value.split(/\n\s*\n/).filter(Boolean);
+        view.innerHTML = parts.map(p => '<p>' + p + '</p>').join('');
+        document.getElementById('word-count').textContent = '~' + ta.value.trim().split(/\s+/).length + ' palabras · editado por ti';
+        view.hidden = false; editWrap.hidden = true; document.getElementById('edit-btn').hidden = false;
+        T.toast('Guardado', 'Tu columna quedó actualizada.', 'success');
+      });
+
+      // Reproductor simulado
+      const wave = document.getElementById('wave'), BARS = 40;
+      for (let i = 0; i < BARS; i++) { const s = document.createElement('span'); s.style.height = (18 + ((i * 37) % 80)) + '%'; wave.appendChild(s); }
+      const playBtn = document.getElementById('play-btn');
+      let playing = false, pos = 0, timer = null; const TOTAL = 392;
+      function paint() {
+        const m = Math.floor(pos / 60), s = String(pos % 60).padStart(2, '0');
+        document.getElementById('time-now').textContent = m + ':' + s;
+        const lit = Math.round((pos / TOTAL) * BARS);
+        wave.querySelectorAll('span').forEach((b, i) => b.classList.toggle('played', i < lit));
+      }
+      function stop() { playing = false; clearInterval(timer); playBtn.innerHTML = T.icon('play', 22); playBtn.setAttribute('aria-label', 'Reproducir podcast'); }
+      playBtn.addEventListener('click', function () {
+        if (playing) { stop(); return; }
+        playing = true; playBtn.innerHTML = T.icon('pause', 22); playBtn.setAttribute('aria-label', 'Pausar');
+        timer = setInterval(() => { pos++; if (pos >= TOTAL) { stop(); pos = 0; } paint(); }, 80);
+      });
+
+      // Instagram
+      document.getElementById('ig-publish').addEventListener('click', function () {
+        this.classList.add('is-loading');
+        setTimeout(() => { this.outerHTML = '<span class="status status--publicada">Publicado en Instagram</span>'; T.toast('Carrusel publicado', 'Ya está en tu cuenta.', 'success'); }, 1500);
+      });
+
+      // Pídeme cambios → vuelve al chat de creación
+      document.getElementById('regen').addEventListener('click', function () {
+        location.href = 'crear.html?idea=' + encodeURIComponent(title);
+      });
+
+      // Publicar
+      document.getElementById('confirm-publish').addEventListener('click', function () {
+        T.closeModal(document.getElementById('modal-publish'));
+        st.className = 'status status--publicada'; st.textContent = 'Publicada';
+        setTimeout(() => T.openModal('modal-success'), 280);
+      });
+    })();
+  </script>
+</body>
+</html>

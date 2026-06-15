@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis historias — TarimaH</title>
+  <link rel="icon" href="./assets/favicon.ico">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body class="has-shell" data-shell data-active="historias">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <div class="shell-main">
+    <main class="page" id="contenido">
+      <section class="hello">
+        <h1>Mis historias</h1>
+        <p>Todo lo que has creado con Tari, en un solo lugar.</p>
+      </section>
+
+      <div class="row" style="gap:10px;margin-bottom:24px" id="filters" role="group" aria-label="Filtrar historias">
+        <button class="chip-reply" type="button" data-filter="" aria-pressed="true">Todas</button>
+        <button class="chip-reply" type="button" data-filter="borrador" aria-pressed="false">En borrador</button>
+        <button class="chip-reply" type="button" data-filter="lista" aria-pressed="false">Listas</button>
+        <button class="chip-reply" type="button" data-filter="publicada" aria-pressed="false">Publicadas</button>
+        <span style="flex:1"></span>
+        <a class="btn btn-primary btn-sm" href="inicio.html"><span data-icon="plus" data-icon-size="16"></span> Nueva historia</a>
+      </div>
+
+      <div class="stack" id="list"></div>
+    </main>
+  </div>
+
+  <script src="./assets/mock-data.js"></script>
+  <script src="./assets/app.js"></script>
+  <script>
+    (function () {
+      const T = TARIMAH;
+      const list = document.getElementById('list');
+      let filter = '';
+
+      function render() {
+        const data = MOCK.stories.filter(s => !filter || s.state === filter);
+        if (!data.length) {
+          list.innerHTML = '<div class="card tc" style="padding:48px"><div style="font-size:40px">🗂️</div><h2 style="font-size:20px;font-weight:900;margin:10px 0 6px">Nada por aquí todavía</h2><p class="muted">No tienes historias en este estado.</p></div>';
+          return;
+        }
+        list.innerHTML = data.map(s =>
+          '<a class="story-row" href="historia.html?slug=' + s.slug + '">' +
+          '<span class="sr-thumb" style="font-size:26px" aria-hidden="true">' + s.emoji + '</span>' +
+          '<div class="sr-body"><h3>' + s.title + '</h3><p>' + s.when + '</p></div>' +
+          '<span class="status status--' + s.state + '">' + s.stateLabel + '</span>' +
+          '</a>'
+        ).join('');
+      }
+
+      document.querySelectorAll('[data-filter]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          filter = b.getAttribute('data-filter');
+          document.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+          document.querySelectorAll('[data-filter]').forEach(x => { x.style.background = x === b ? 'var(--blue-soft)' : ''; });
+          render();
+        });
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

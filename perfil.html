@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tu perfil — TarimaH</title>
+  <link rel="icon" href="./assets/favicon.ico">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body class="has-shell" data-shell data-active="perfil">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <div class="shell-main">
+    <main class="page" id="contenido">
+      <section class="hello">
+        <h1>Tu perfil</h1>
+        <p>Esto es lo que sé de ti. ¿Cambiamos algo? Solo dímelo — nada de formularios.</p>
+      </section>
+
+      <div class="profile-summary" id="summary" style="margin-bottom:32px"></div>
+
+      <div class="card" style="padding:18px 22px">
+        <div id="chat"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./assets/mock-data.js"></script>
+  <script src="./assets/app.js"></script>
+  <script>
+    (function () {
+      const T = TARIMAH;
+      const user = T.currentUser();
+
+      // Estado actual del perfil (con valores recordados del onboarding si existen)
+      const profile = {
+        nombre: T.store.get('show', user.show || 'Parteaguas'),
+        temas: T.store.get('temas', 'Política, economía y medios'),
+        tono: T.store.get('tono', 'Cercano y directo'),
+        color: T.store.get('color', '#0056d3'),
+        voz: T.store.get('voz', 'Valentina — cálida y cercana')
+      };
+
+      const TILES = [
+        { k: 'nombre', label: 'Tu columna' },
+        { k: 'temas', label: 'Escribes de' },
+        { k: 'tono', label: 'Tu tono' },
+        { k: 'color', label: 'Tu color' },
+        { k: 'voz', label: 'Tu voz' }
+      ];
+      function renderSummary() {
+        document.getElementById('summary').innerHTML = TILES.map(function (t) {
+          let val = profile[t.k];
+          if (t.k === 'color') val = '<span class="pt-dot" style="background:' + profile.color + '"></span>' + profile.color;
+          return '<div class="profile-tile"><div class="pt-k">' + t.label + '</div><div class="pt-v">' + val + '</div></div>';
+        }).join('');
+      }
+      renderSummary();
+
+      const script = {
+        menu: {
+          bot: ['¿Hay algo que quieras ajustar? 🙂'],
+          chips: [
+            { label: 'Mi nombre', next: 'set_nombre' },
+            { label: 'Mis temas', next: 'set_temas' },
+            { label: 'Mi tono', next: 'set_tono' },
+            { label: 'Mi color', next: 'set_color' },
+            { label: 'Mi voz', next: 'set_voz' },
+            { label: 'Todo bien por ahora ✓', next: null }
+          ]
+        },
+        set_nombre: { bot: ['Claro. ¿Cómo quieres que se llame ahora?'], input: true, placeholder: 'Nuevo nombre…', save: 'nombre', next: 'done_change' },
+        set_temas: { bot: ['¿De qué quieres escribir?'], chips: MOCK.topicIdeas, input: true, placeholder: 'Tus temas…', save: 'temas', next: 'done_change' },
+        set_tono: { bot: ['¿Cómo quieres sonar?'], chips: MOCK.tones.map(t => ({ label: t.label, desc: t.desc, value: t.label })), save: 'tono', next: 'done_change' },
+        set_color: { bot: ['Elige tu nuevo color:'], render: 'color', save: 'color', next: 'done_change' },
+        set_voz: { bot: ['Escucha y elige tu voz:'], render: 'voice', save: 'voz', next: 'done_change' },
+        done_change: {
+          bot: ['¡Listo! Ya lo actualicé ✨'],
+          chips: [{ label: 'Cambiar otra cosa', next: 'menu' }, { label: 'Terminé ✓', next: null }],
+          echo: false
+        }
+      };
+
+      T.startConversation({
+        mount: document.getElementById('chat'),
+        script: script,
+        start: 'menu',
+        composer: true,
+        onSave: function (key, value) {
+          profile[key] = value;
+          if (key === 'nombre') T.store.set('show', value);
+          else T.store.set(key, value);
+          renderSummary();
+          const labels = { nombre: 'nombre', temas: 'temas', tono: 'tono', color: 'color', voz: 'voz' };
+          T.toast('Actualizado', 'Cambié tu ' + labels[key] + ' ✓', 'success');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

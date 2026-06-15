@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creando tu historia — TarimaH</title>
+  <link rel="icon" href="./assets/favicon.ico">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#chat">Saltar al chat</a>
+  <div class="chat-screen">
+    <header class="chat-topbar">
+      <a class="icon-btn" href="inicio.html" aria-label="Volver al inicio" style="width:40px;height:40px"><span data-icon="arrow-left" data-icon-size="18"></span></a>
+      <span class="tari" aria-hidden="true">T</span>
+      <div style="flex:1;min-width:0">
+        <div class="ct-title">Tari</div>
+        <div class="ct-sub">Demos forma a tu historia</div>
+      </div>
+    </header>
+
+    <div class="chat-canvas">
+      <div id="chat"></div>
+
+      <!-- Generación amable (oculta hasta confirmar) -->
+      <div class="gen-wrap" id="gen" style="display:none;padding:32px 0">
+        <span class="tari tari--lg" style="margin:0 auto 16px" aria-hidden="true">T</span>
+        <h1 style="font-size:24px;font-weight:900">Estoy creando tu historia ✍️</h1>
+        <p class="muted mt-2" id="gen-title"></p>
+        <div class="progress mt-5" aria-hidden="true"><span id="gen-bar" style="width:4%"></span></div>
+        <div class="gen-list" id="gen-list" aria-live="polite">
+          <div class="gen-item" data-ms="1500"><span class="gi-emoji">📝</span> Escribiendo tu columna <span class="gi-state muted">en cola</span><span class="gi-spin spinner"></span><span class="gi-check" data-icon="check"></span></div>
+          <div class="gen-item" data-ms="1500"><span class="gi-emoji">🎙️</span> Grabando tu podcast <span class="gi-state muted">en cola</span><span class="gi-spin spinner"></span><span class="gi-check" data-icon="check"></span></div>
+          <div class="gen-item" data-ms="1400"><span class="gi-emoji">🎨</span> Dibujando tus imágenes <span class="gi-state muted">en cola</span><span class="gi-spin spinner"></span><span class="gi-check" data-icon="check"></span></div>
+          <div class="gen-item" data-ms="1500"><span class="gi-emoji">🎬</span> Montando tu video <span class="gi-state muted">en cola</span><span class="gi-spin spinner"></span><span class="gi-check" data-icon="check"></span></div>
+          <div class="gen-item" data-ms="1200"><span class="gi-emoji">📄</span> Maquetando tu PDF <span class="gi-state muted">en cola</span><span class="gi-spin spinner"></span><span class="gi-check" data-icon="check"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/mock-data.js"></script>
+  <script src="./assets/app.js"></script>
+  <script>
+    (function () {
+      const T = TARIMAH;
+      const params = new URLSearchParams(location.search);
+      const ideaText = (params.get('idea') || 'Una nueva historia').trim();
+
+      const script = {
+        start: {
+          bot: ['¡Qué buen tema! 🙌', '«' + ideaText + '»', 'Déjame hacerte solo dos preguntas rápidas para clavar el enfoque.'],
+          chips: [{ label: 'Va 👍', next: 'enfoque' }],
+          echo: false
+        },
+        enfoque: {
+          bot: ['¿Desde qué ángulo lo contamos?'],
+          chips: [
+            { label: 'Explicarlo claro', desc: 'Para que cualquiera lo entienda', value: 'explicativo' },
+            { label: 'Con mirada crítica', desc: 'Cuestionando lo que nadie dice', value: 'crítico' },
+            { label: 'Con una historia', desc: 'Arrancando con una anécdota', value: 'narrativo' },
+            { label: 'Con datos y cifras', desc: 'Apoyado en números', value: 'datos' }
+          ],
+          save: 'enfoque', next: 'largo'
+        },
+        largo: {
+          bot: ['Perfecto. ¿Qué tan a fondo la quieres?'],
+          chips: [
+            { label: 'Breve y al grano', desc: '~500 palabras', value: 'breve' },
+            { label: 'Columna completa', desc: '~900 palabras', value: 'completa' },
+            { label: 'A profundidad', desc: '+1200 palabras', value: 'profunda' }
+          ],
+          save: 'largo', next: 'confirm'
+        },
+        confirm: {
+          bot: s => ['Listo, ya tengo todo 🙌', 'Voy a escribirla con un enfoque ' + s.enfoque + ', versión ' + s.largo + ', y con tu estilo de siempre.', '¿Le doy? 🚀'],
+          chips: [
+            { label: '¡Sí, créala! ✨', value: 'go', next: null },
+            { label: 'Mejor cambio el enfoque', value: 'back', next: 'enfoque' }
+          ]
+        }
+      };
+
+      T.startConversation({
+        mount: document.getElementById('chat'),
+        script: script,
+        start: 'start',
+        composer: false,
+        onEnd: function () { startGeneration(); }
+      });
+
+      function startGeneration() {
+        document.getElementById('chat').style.display = 'none';
+        const gen = document.getElementById('gen');
+        gen.style.display = '';
+        document.getElementById('gen-title').textContent = '«' + ideaText + '»';
+        gen.scrollIntoView({ block: 'center' });
+
+        const items = Array.from(document.querySelectorAll('.gen-item'));
+        const bar = document.getElementById('gen-bar');
+        const total = items.reduce((a, el) => a + parseInt(el.dataset.ms, 10), 0);
+        let elapsed = 0;
+        (function run(i) {
+          if (i >= items.length) {
+            bar.style.width = '100%';
+            T.toast('¡Tu historia está lista! 🎉', 'Revísala y publícala cuando quieras.', 'success');
+            setTimeout(() => { location.href = 'historia.html?new=1&title=' + encodeURIComponent(ideaText); }, 1100);
+            return;
+          }
+          const el = items[i];
+          el.classList.add('run');
+          el.querySelector('.gi-state').textContent = 'trabajando…';
+          setTimeout(function () {
+            el.classList.remove('run'); el.classList.add('ok');
+            el.querySelector('.gi-state').textContent = 'listo';
+            elapsed += parseInt(el.dataset.ms, 10);
+            bar.style.width = Math.round((elapsed / total) * 96) + '%';
+            run(i + 1);
+          }, parseInt(el.dataset.ms, 10));
+        })(0);
+      }
+    })();
+  </script>
+</body>
+</html>

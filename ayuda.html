@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ayuda — TarimaH</title>
+  <link rel="icon" href="./assets/favicon.ico">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body class="has-shell" data-shell data-active="ayuda">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <div class="shell-main">
+    <main class="page" id="contenido" style="max-width:760px">
+      <section class="hello">
+        <h1>¿En qué te ayudo?</h1>
+        <p>Pregúntame lo que sea. Aquí no hay manuales aburridos — solo platica conmigo.</p>
+      </section>
+
+      <div class="card" style="padding:18px 22px">
+        <div id="chat"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./assets/mock-data.js"></script>
+  <script src="./assets/app.js"></script>
+  <script>
+    (function () {
+      const T = TARIMAH;
+      const script = { };
+
+      // Menú con las preguntas frecuentes
+      script.menu = {
+        bot: ['Estas son las dudas más comunes. Toca una, o escríbeme la tuya 👇'],
+        chips: MOCK.faqs.map((f, i) => ({ label: f.q, next: 'a' + i })),
+        input: true,
+        placeholder: 'Escribe tu pregunta…',
+        next: 'fallback'
+      };
+
+      // Una respuesta por cada pregunta frecuente
+      MOCK.faqs.forEach(function (f, i) {
+        script['a' + i] = {
+          bot: [f.a],
+          chips: [{ label: 'Tengo otra duda', next: 'menu' }, { label: 'Quedó claro ✓', next: null }],
+          echo: false
+        };
+      });
+
+      // Respuesta para preguntas escritas libres
+      script.fallback = {
+        bot: ['¡Buena pregunta! Déjame eso lo revisa una persona del equipo y te escribe por correo (simulado en esta maqueta).', '¿Te ayudo con algo más?'],
+        chips: [{ label: 'Ver dudas comunes', next: 'menu' }, { label: 'Estoy bien, gracias ✓', next: null }],
+        echo: false
+      };
+
+      T.startConversation({
+        mount: document.getElementById('chat'),
+        script: script,
+        start: 'menu',
+        composer: true
+      });
+    })();
+  </script>
+</body>
+</html>

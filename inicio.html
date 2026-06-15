@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio — TarimaH</title>
+  <link rel="icon" href="./assets/favicon.ico">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body class="has-shell" data-shell data-active="inicio">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <div class="shell-main">
+    <main class="page" id="contenido">
+
+      <section class="hello">
+        <h1 id="hello-title">¿Qué historia quieres contar hoy?</h1>
+        <p>Cuéntamelo en una línea — del resto me encargo yo. ✨</p>
+      </section>
+
+      <div class="idea-box">
+        <label class="sr-only" for="idea">Tu idea</label>
+        <textarea id="idea" placeholder="Ej: Por qué el dólar se volvió el refugio de la clase media…"></textarea>
+        <div class="idea-actions">
+          <span class="grow"></span>
+          <button class="btn btn-soft" type="button" id="surprise"><span data-icon="sparkles" data-icon-size="18"></span> Sorpréndeme</button>
+          <button class="btn btn-primary" type="button" id="create" disabled><span data-icon="arrow-right" data-icon-size="18"></span> Crear historia</button>
+        </div>
+      </div>
+
+      <div class="quick-ideas" id="quick-ideas">
+        <button class="quick-idea" type="button">📰 La noticia del día</button>
+        <button class="quick-idea" type="button">🔎 Investigar un tema</button>
+        <button class="quick-idea" type="button">💭 Una opinión que traigo</button>
+        <button class="quick-idea" type="button">📄 Partir de un documento</button>
+      </div>
+
+      <!-- Listas para ti -->
+      <div class="section-title">
+        <h2>Listas para ti</h2>
+        <span class="muted" style="font-size:14px">Pensadas para tu estilo</span>
+      </div>
+      <div class="suggest-grid" id="suggestions"></div>
+
+      <!-- Historias recientes -->
+      <div class="section-title">
+        <h2>Tus historias recientes</h2>
+        <a class="st-link" href="historias.html">Ver todas →</a>
+      </div>
+      <div class="stack" id="recent"></div>
+
+    </main>
+  </div>
+
+  <script src="./assets/mock-data.js"></script>
+  <script src="./assets/app.js"></script>
+  <script>
+    (function () {
+      const T = TARIMAH;
+      const user = T.currentUser();
+      document.getElementById('hello-title').textContent = '¿Qué historia quieres contar hoy, ' + user.name.split(' ')[0] + '?';
+
+      const idea = document.getElementById('idea');
+      const createBtn = document.getElementById('create');
+      function go(text) { window.location.href = 'crear.html?idea=' + encodeURIComponent(text); }
+
+      idea.addEventListener('input', function () {
+        createBtn.disabled = idea.value.trim().length === 0;
+        idea.style.height = 'auto'; idea.style.height = Math.min(idea.scrollHeight, 200) + 'px';
+      });
+      idea.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!createBtn.disabled) go(idea.value.trim()); }
+      });
+      createBtn.addEventListener('click', function () { if (idea.value.trim()) go(idea.value.trim()); });
+
+      document.getElementById('surprise').addEventListener('click', function () {
+        const s = MOCK.suggestions[Math.floor(Math.random() * MOCK.suggestions.length)];
+        T.toast('Te propongo este tema', s.title);
+        setTimeout(() => go(s.title), 600);
+      });
+
+      document.querySelectorAll('.quick-idea').forEach(function (b) {
+        b.addEventListener('click', function () {
+          idea.value = b.textContent.replace(/^[^\s]+\s/, '').trim() + ': ';
+          idea.focus(); idea.dispatchEvent(new Event('input'));
+        });
+      });
+
+      // Sugerencias listas para ti
+      const grid = document.getElementById('suggestions');
+      MOCK.suggestions.forEach(function (s) {
+        const card = document.createElement('article');
+        card.className = 'suggest-card';
+        card.innerHTML =
+          '<span class="sc-tag">' + s.tag + '</span>' +
+          '<h3>' + s.title + '</h3>' +
+          '<p>' + s.why + '</p>' +
+          '<div class="sc-actions">' +
+          '<button class="btn btn-primary btn-sm" type="button" data-create>Crear esta</button>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-dismiss>Ahora no</button>' +
+          '</div>';
+        card.querySelector('[data-create]').addEventListener('click', () => go(s.title));
+        card.querySelector('[data-dismiss]').addEventListener('click', function () {
+          card.style.transition = 'opacity .25s, transform .25s';
+          card.style.opacity = '0'; card.style.transform = 'scale(.96)';
+          setTimeout(() => card.remove(), 260);
+          T.toast('Ok, la guardo para otro día', 'Te propondré temas nuevos mañana.');
+        });
+        grid.appendChild(card);
+      });
+
+      // Historias recientes
+      const recent = document.getElementById('recent');
+      MOCK.stories.slice(0, 3).forEach(function (st) {
+        const a = document.createElement('a');
+        a.className = 'story-row';
+        a.href = 'historia.html?slug=' + st.slug;
+        a.innerHTML =
+          '<span class="sr-thumb" style="font-size:24px" aria-hidden="true">' + st.emoji + '</span>' +
+          '<div class="sr-body"><h3>' + st.title + '</h3><p>' + st.when + '</p></div>' +
+          '<span class="status status--' + st.state + '">' + st.stateLabel + '</span>';
+        recent.appendChild(a);
+      });
+    })();
+  </script>
+</body>
+</html>

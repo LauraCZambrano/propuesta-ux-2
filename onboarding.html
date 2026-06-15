@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conozcámonos — TarimaH</title>
+  <link rel="icon" href="./assets/favicon.ico">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#chat">Saltar al chat</a>
+  <div class="chat-screen">
+    <header class="chat-topbar">
+      <span class="tari" aria-hidden="true">T</span>
+      <div style="flex:1;min-width:0">
+        <div class="ct-title">Tari · tu copiloto editorial</div>
+        <div class="ct-sub" id="ct-sub">Preparando tu espacio…</div>
+      </div>
+      <div class="onb-progress" style="width:160px" aria-hidden="true">
+        <div class="bar"><span id="onb-bar" style="width:0%"></span></div>
+        <span class="pct" id="onb-pct">0%</span>
+      </div>
+    </header>
+
+    <div class="chat-canvas">
+      <div id="chat"></div>
+    </div>
+  </div>
+
+  <script src="./assets/mock-data.js"></script>
+  <script src="./assets/app.js"></script>
+  <script>
+    (function () {
+      const T = TARIMAH;
+      const KEYS = ['nombre', 'temas', 'tono', 'color', 'voz'];
+
+      function colorDot(hex) {
+        return '<span style="display:inline-flex;align-items:center;gap:8px"><span style="width:16px;height:16px;border-radius:50%;background:' + (hex || '#ccc') + ';display:inline-block"></span>' + (hex || '—') + '</span>';
+      }
+
+      function summary(state) {
+        const wrap = document.createElement('div');
+        wrap.className = 'summary-card';
+        const rows = [
+          ['Tu columna', state.nombre || '—'],
+          ['Escribes de', state.temas || '—'],
+          ['Tu tono', state.tono || '—'],
+          ['Tu color', colorDot(state.color)],
+          ['Tu voz', state.voz || '—']
+        ];
+        wrap.innerHTML = '<div class="sc-inner">' + rows.map(r =>
+          '<div class="summary-row"><span class="sr-k">' + r[0] + '</span><span class="sr-v">' + r[1] + '</span></div>'
+        ).join('') + '</div>';
+        return wrap;
+      }
+
+      const script = {
+        start: {
+          bot: ['¡Hola! Soy Tari, tu copiloto editorial 👋', 'Vamos a preparar tu espacio en un par de minutos. Nada de formularios largos: solo conversamos 🙂', '¿List@ para empezar?'],
+          chips: [{ label: '¡Vamos! 🚀', next: 'nombre' }],
+          echo: false
+        },
+        nombre: {
+          bot: ['Primero lo importante: ¿cómo se va a llamar tu columna o proyecto?'],
+          input: true, placeholder: 'Escribe el nombre…',
+          chips: [{ label: '💡 No sé, dame ideas', idea: true, next: 'nombre_ideas' }],
+          save: 'nombre', next: 'temas'
+        },
+        nombre_ideas: {
+          bot: ['¡Va! Aquí tienes algunas. Toca la que más te late (o escribe la tuya):'],
+          chips: MOCK.nameIdeas,
+          input: true, placeholder: 'O escribe el tuyo…',
+          save: 'nombre', next: 'temas'
+        },
+        temas: {
+          bot: s => ['Me encanta «' + s.nombre + '» ✨', '¿De qué te gusta escribir? Puedes tocar varios o escribirlo tú.'],
+          chips: MOCK.topicIdeas,
+          input: true, placeholder: 'Cuéntame tus temas…',
+          save: 'temas', next: 'tono'
+        },
+        tono: {
+          bot: ['Perfecto. Ahora, ¿cómo quieres sonar cuando escribes?'],
+          chips: MOCK.tones.map(t => ({ label: t.label, desc: t.desc, value: t.label })),
+          save: 'tono', next: 'color'
+        },
+        color: {
+          bot: ['Vamos a darle tu sello. ¿Qué color te representa?'],
+          render: 'color', save: 'color', next: 'voz'
+        },
+        voz: {
+          bot: ['Una más y terminamos: tu podcast necesita una voz 🎙️', 'Escucha y elige la que te guste (puedes cambiarla cuando quieras):'],
+          render: 'voice', save: 'voz', next: 'done'
+        },
+        done: {
+          bot: s => ['¡List@, ' + (s.nombre || '') + '! 🎉', 'Con esto ya te conozco lo suficiente para ayudarte a crear.', 'Esto fue lo que armamos juntas:'],
+          render: summary,
+          chips: [{ label: 'Crear mi primera historia ✨', href: 'inicio.html', echo: false }],
+          echo: false
+        }
+      };
+
+      const total = KEYS.length;
+      T.startConversation({
+        mount: document.getElementById('chat'),
+        script: script,
+        start: 'start',
+        composer: true,
+        onSave: function (key, value, state) {
+          const done = KEYS.filter(k => state[k]).length;
+          const pct = Math.round((done / total) * 100);
+          document.getElementById('onb-bar').style.width = pct + '%';
+          document.getElementById('onb-pct').textContent = pct + '%';
+          document.getElementById('ct-sub').textContent = done >= total ? '¡Todo listo!' : 'Paso ' + Math.min(done + 1, total) + ' de ' + total;
+          if (key === 'nombre') T.store.set('show', value);
+          if (key === 'tono') T.store.set('tono', value);
+          if (key === 'color') T.store.set('color', value);
+          if (key === 'voz') T.store.set('voz', value);
+          if (key === 'temas') T.store.set('temas', value);
+        }
+      });
+      document.getElementById('ct-sub').textContent = 'Paso 1 de ' + total;
+    })();
+  </script>
+</body>
+</html>
